@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Performance Predictor | Pastel ML Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Hero Banner -->
+    <header class="hero-card">
+      <div class="hero-top-row">
+        <div class="hero-badge">AI / ML Project · Random Forest Pipeline</div>
+        <div class="user-session-bar">
+          <span class="user-pill">Signed in as <strong>{{ username }}</strong></span>
+          <form method="POST" action="{{ url_for('logout') }}">
+            <button type="submit" class="logout-btn">Log Out</button>
+          </form>
+        </div>
+      </div>
+      <h1>Student Performance Prediction System</h1>
+      <p class="hero-subtitle">
+        Enter a student's study habits, attendance, prior grades, and support environment to predict their
+        <strong>Pass / Fail</strong> outcome, confidence level, and estimated final grade.
+      </p>
+      <div class="hero-pills">
+        <span class="pill pill-lavender">{{ metrics.dataset_rows }} Student Records</span>
+        <span class="pill pill-mint">Accuracy: {{ metrics.classification_metrics.accuracy }}%</span>
+        <span class="pill pill-blue">F1 Score: {{ metrics.classification_metrics.f1_score }}%</span>
+        <span class="pill pill-pink">9 Interpretable Features</span>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Predictor Section -->
+    <main class="predictor-grid">
+      <!-- Left Card: Input Form -->
+      <section class="card card-cream">
+        <div class="card-header">
+          <div>
+            <h2>Student Profile Input</h2>
+            <p class="muted">Adjust values or load a sample profile to test live predictions.</p>
+          </div>
+          <div class="preset-group" aria-label="Sample student presets">
+            <button type="button" class="preset-btn preset-mint" data-preset="strong">Strong</button>
+            <button type="button" class="preset-btn preset-blue" data-preset="borderline">Borderline</button>
+            <button type="button" class="preset-btn preset-pink" data-preset="at_risk">At-Risk</button>
+          </div>
+        </div>
+
+        <form id="prediction-form" novalidate>
+          <div class="form-grid">
+            <div class="field-box field-lavender">
+              <div class="field-top">
+                <label for="prior_grade">Prior Grade (0–100)</label>
+                <span class="value-chip" id="val-prior_grade">74</span>
+              </div>
+              <input type="range" id="prior_grade_range" min="35" max="100" step="0.5" value="74" />
+              <input type="number" id="prior_grade" name="prior_grade" min="0" max="100" step="0.5" value="74" required />
+            </div>
+
+            <div class="field-box field-blue">
+              <div class="field-top">
+                <label for="attendance_rate">Attendance Rate (%)</label>
+                <span class="value-chip" id="val-attendance_rate">85</span>
+              </div>
+              <input type="range" id="attendance_rate_range" min="40" max="100" step="1" value="85" />
+              <input type="number" id="attendance_rate" name="attendance_rate" min="0" max="100" step="0.5" value="85" required />
+            </div>
+
+            <div class="field-box field-mint">
+              <div class="field-top">
+                <label for="assignment_completion">Assignment Completion (%)</label>
+                <span class="value-chip" id="val-assignment_completion">82</span>
+              </div>
+              <input type="range" id="assignment_completion_range" min="25" max="100" step="1" value="82" />
+              <input type="number" id="assignment_completion" name="assignment_completion" min="0" max="100" step="0.5" value="82" required />
+            </div>
+
+            <div class="field-box field-pink">
+              <div class="field-top">
+                <label for="study_hours_per_week">Weekly Study Hours</label>
+                <span class="value-chip" id="val-study_hours_per_week">12</span>
+              </div>
+              <input type="range" id="study_hours_per_week_range" min="1" max="35" step="0.5" value="12" />
+              <input type="number" id="study_hours_per_week" name="study_hours_per_week" min="0" max="60" step="0.5" value="12" required />
+            </div>
+
+            <div class="field-box field-blue">
+              <div class="field-top">
+                <label for="sleep_hours_per_night">Nightly Sleep (Hours)</label>
+                <span class="value-chip" id="val-sleep_hours_per_night">7.2</span>
+              </div>
+              <input type="range" id="sleep_hours_per_night_range" min="4" max="9.5" step="0.1" value="7.2" />
+              <input type="number" id="sleep_hours_per_night" name="sleep_hours_per_night" min="2" max="14" step="0.1" value="7.2" required />
+            </div>
+
+            <div class="field-box field-lavender">
+              <div class="field-top">
+                <label for="extracurricular_hours">Extracurricular Hours / Wk</label>
+                <span class="value-chip" id="val-extracurricular_hours">4.5</span>
+              </div>
+              <input type="range" id="extracurricular_hours_range" min="0" max="15" step="0.5" value="4.5" />
+              <input type="number" id="extracurricular_hours" name="extracurricular_hours" min="0" max="40" step="0.5" value="4.5" required />
+            </div>
+
+            <div class="field-box field-mint">
+              <label for="tutoring_support">Tutoring Support</label>
+              <select id="tutoring_support" name="tutoring_support">
+                <option value="No Tutoring">No Tutoring</option>
+                <option value="Peer Tutoring" selected>Peer Tutoring</option>
+                <option value="Private Tutoring">Private Tutoring</option>
+              </select>
+            </div>
+
+            <div class="field-box field-pink">
+              <label for="study_environment">Study Environment</label>
+              <select id="study_environment" name="study_environment">
+                <option value="Quiet" selected>Quiet</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Noisy">Noisy</option>
+              </select>
+            </div>
+
+            <div class="field-box field-cream-tint">
+              <label for="internet_access">Reliable Internet Access</label>
+              <select id="internet_access" name="internet_access">
+                <option value="Yes" selected>Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="form-error" class="error-banner" hidden></div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn" id="predict-btn">
+              Predict Performance
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Card: Prediction Result -->
+      <section class="card card-result" id="result-card">
+        <div class="card-header">
+          <div>
+            <h2>Prediction Output</h2>
+            <p class="muted">Real-time estimate from the trained Random Forest model.</p>
+          </div>
+          <span class="outcome-badge badge-pass" id="outcome-badge">Pass</span>
+        </div>
+
+        <div class="result-summary-grid">
+          <div class="stat-tile tile-mint">
+            <span class="stat-label">Model Confidence</span>
+            <strong class="stat-value" id="confidence-value">--%</strong>
+            <span class="stat-sub" id="confidence-band">Calculating...</span>
+          </div>
+          <div class="stat-tile tile-lavender">
+            <span class="stat-label">Estimated Final Grade</span>
+            <strong class="stat-value" id="estimated-grade">--</strong>
+            <span class="stat-sub" id="letter-grade">Letter Grade: --</span>
+          </div>
+        </div>
+
+        <!-- Probability Bar -->
+        <div class="confidence-meter-box">
+          <div class="meter-labels">
+            <span>Pass Probability: <strong id="pass-prob-text">--%</strong></span>
+            <span>Fail Probability: <strong id="fail-prob-text">--%</strong></span>
+          </div>
+          <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <div class="meter-fill" id="pass-prob-bar" style="width: 50%"></div>
+          </div>
+          <p class="meter-note">Pass/Fail probability comes from the Random Forest Classifier; estimated grade comes from a paired Regressor (pass cutoff = 60).</p>
+        </div>
+
+        <!-- Motivational Quote -->
+        <div class="quote-box quote-encouraging" id="quote-box">
+          <span class="quote-label">Motivation Boost</span>
+          <p class="quote-text" id="motivational-quote">
+            Every step toward consistent habits builds lasting confidence! ✨
+          </p>
+        </div>
+
+        <!-- Personalized Interpretation -->
+        <div class="insights-box">
+          <h3>Personalized Key Factors</h3>
+          <ul id="insights-list" class="insights-list">
+            <li>Submit or adjust student details to inspect personalized guidance.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Model Evaluation & Feature Importance Section -->
+    <section class="analytics-grid">
+      <div class="card card-cream">
+        <h2>Model Evaluation Metrics</h2>
+        <p class="muted">
+          Evaluated on a stratified 20% held-out test set ({{ metrics.test_rows }} students) after median/mode imputation,
+          standard scaling, and one-hot encoding.
+        </p>
+
+        <div class="metrics-cards">
+          <div class="metric-pill tile-lavender">
+            <span>Accuracy</span>
+            <strong>{{ metrics.classification_metrics.accuracy }}%</strong>
+          </div>
+          <div class="metric-pill tile-mint">
+            <span>Precision</span>
+            <strong>{{ metrics.classification_metrics.precision }}%</strong>
+          </div>
+          <div class="metric-pill tile-blue">
+            <span>Recall</span>
+            <strong>{{ metrics.classification_metrics.recall }}%</strong>
+          </div>
+          <div class="metric-pill tile-pink">
+            <span>F1 Score</span>
+            <strong>{{ metrics.classification_metrics.f1_score }}%</strong>
+          </div>
+        </div>
+
+        <div class="extra-eval-box">
+          <p>
+            <strong>Why Random Forest?</strong> Student outcomes depend on interacting, non-linear habits
+            (for example, moderate sleep and consistent attendance reinforce weekly study hours). Random Forest
+            combines 220 decision trees to capture those interactions accurately while avoiding overfitting, and
+            provides calibrated class probabilities for confidence levels.
+          </p>
+          <p class="small-meta">
+            5-Fold CV Accuracy: <strong>{{ metrics.classification_metrics.cv_accuracy_mean }}% ± {{ metrics.classification_metrics.cv_accuracy_std }}%</strong>
+            · ROC-AUC: <strong>{{ metrics.classification_metrics.roc_auc }}%</strong>
+            · Grade Estimator MAE: <strong>{{ metrics.regression_metrics.mae_points }} pts</strong> (R² = {{ metrics.regression_metrics.r2_score }})
+          </p>
+        </div>
+      </div>
+
+      <div class="card card-cream">
+        <h2>Feature Importance &amp; Plain-Language Summary</h2>
+        <p class="muted">{{ metrics.plain_language_summary }}</p>
+
+        <div class="chart-wrapper">
+          <img
+            src="{{ url_for('static', filename='images/feature_importance.png') }}"
+            alt="Horizontal bar chart showing relative importance of features in predicting student pass/fail outcome"
+          />
+        </div>
+
+        <div class="top-drivers">
+          {% for item in metrics.feature_importances[:4] %}
+          <div class="driver-item">
+            <span class="driver-name">{{ loop.index }}. {{ item.label }} ({{ item.importance }}%)</span>
+            <span class="driver-desc">{{ item.explanation }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      Built with Python, scikit-learn, Matplotlib, and Flask · Synthetic schema documented in <code>README.md</code>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

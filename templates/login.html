@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | Student Performance Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="login-shell">
+    <main class="login-card">
+      <div class="hero-badge">AI / ML Project · Demo Access</div>
+      <h1>Welcome Back</h1>
+      <p class="muted">
+        Sign in to access the Student Performance Prediction dashboard, test student profiles,
+        and inspect model insights.
+      </p>
+
+      {% if status_msg %}
+      <div class="info-banner">{{ status_msg }}</div>
+      {% endif %}
+
+      {% if error %}
+      <div class="error-banner">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('login') }}" class="login-form">
+        <div class="field-box field-lavender">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter demo username"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="field-box field-blue">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter demo password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="primary-btn">Sign In to Dashboard</button>
+      </form>
+
+      <div class="demo-credentials-box">
+        <div class="demo-creds-text">
+          <strong>Demo Credentials (Fixed Local Account)</strong>
+          <span>Username: <code>student</code> · Password: <code>pastel2026</code></span>
+        </div>
+        <button type="button" class="preset-btn preset-mint" id="fill-demo-btn">
+          Fill Demo
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.getElementById("fill-demo-btn")?.addEventListener("click", () => {
+      document.getElementById("username").value = "student";
+      document.getElementById("password").value = "pastel2026";
+    });
+  </script>
+</body>
+</html>

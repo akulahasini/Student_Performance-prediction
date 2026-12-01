@@ -1,0 +1,84 @@
+{
+  "algorithm": "Random Forest Classifier (+ paired Random Forest Regressor for score estimate)",
+  "dataset_rows": 1200,
+  "train_rows": 960,
+  "test_rows": 240,
+  "pass_rate_percent": 67.9,
+  "missing_cells_imputed": 451,
+  "classification_metrics": {
+    "accuracy": 86.67,
+    "precision": 92.26,
+    "recall": 87.73,
+    "f1_score": 89.94,
+    "roc_auc": 93.15,
+    "cv_accuracy_mean": 83.54,
+    "cv_accuracy_std": 3.57,
+    "confusion_matrix": {
+      "tn": 65,
+      "fp": 12,
+      "fn": 20,
+      "tp": 143
+    }
+  },
+  "regression_metrics": {
+    "mae_points": 4.28,
+    "r2_score": 0.697
+  },
+  "feature_importances": [
+    {
+      "feature": "prior_grade",
+      "label": "Prior Grade",
+      "importance": 25.36,
+      "explanation": "Strongest baseline indicator: students with solid prior foundations tend to maintain momentum."
+    },
+    {
+      "feature": "study_hours_per_week",
+      "label": "Weekly Study Hours",
+      "importance": 24.46,
+      "explanation": "Focused weekly self-study boosts mastery, especially for challenging material."
+    },
+    {
+      "feature": "attendance_rate",
+      "label": "Attendance Rate (%)",
+      "importance": 14.64,
+      "explanation": "Regular class attendance directly supports comprehension and keeps students aligned with coursework."
+    },
+    {
+      "feature": "assignment_completion",
+      "label": "Assignment Completion (%)",
+      "importance": 10.57,
+      "explanation": "Consistent homework submission reinforces concepts and prevents missed grade weight."
+    },
+    {
+      "feature": "sleep_hours_per_night",
+      "label": "Nightly Sleep (hrs)",
+      "importance": 9.33,
+      "explanation": "Adequate sleep (~7\u20138 hours) improves memory retention and exam focus."
+    },
+    {
+      "feature": "study_environment",
+      "label": "Study Environment",
+      "importance": 5.49,
+      "explanation": "A quiet, low-distraction space improves study efficiency."
+    },
+    {
+      "feature": "extracurricular_hours",
+      "label": "Extracurricular Hours",
+      "importance": 4.92,
+      "explanation": "Moderate activities support balance, though excessive hours can cut into study time."
+    },
+    {
+      "feature": "tutoring_support",
+      "label": "Tutoring Support",
+      "importance": 3.56,
+      "explanation": "Peer or private tutoring provides targeted feedback when students fall behind."
+    },
+    {
+      "feature": "internet_access",
+      "label": "Internet Access",
+      "importance": 1.67,
+      "explanation": "Reliable internet helps students access digital resources and submit work on time."
+    }
+  ],
+  "plain_language_summary": "Across 1,200 student records, the top three drivers of passing are Prior Grade (25.36%), Weekly Study Hours (24.46%), and Attendance Rate (%) (14.64%). In plain terms, students who maintain consistent prior grades, attend class regularly, and turn in assignments on time have the highest likelihood of passing, while weekly study hours, sleep quality, and study environment refine borderline outcomes."
+}
